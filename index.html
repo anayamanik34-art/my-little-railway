@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b5e"><title>My Little Railway – Train Factory</title>
+<style>
+:root{--navy:#173b5e;--blue:#347eae;--sky:#eaf5fb;--line:#d8e5ec;--gold:#f2bd4b;--ink:#203247;--muted:#63788a}
+*{box-sizing:border-box}body{margin:0;background:var(--sky);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:#fff;padding:15px 14px 18px;border-radius:0 0 22px 22px}.top,main{max-width:980px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{display:flex;align-items:center;gap:9px}.logo{font-size:34px}.brand h1{font-size:20px;margin:0}.brand p{font-size:12px;margin:2px 0;color:#cbddeb}.stars{background:#ffffff20;border:1px solid #ffffff35;border-radius:30px;padding:8px 12px}
+main{padding:15px 12px 36px}.hero,.card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:12px}.hero{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(120deg,#fffaf0,#fff)}h2{font-size:20px;color:var(--navy);margin:0 0 6px}.sub,.note{font-size:13px;color:var(--muted);line-height:1.45;margin:0}.heroicon{font-size:46px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:2px 0 12px}.tab{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:30px;padding:10px 13px;font-weight:700}.tab.active{background:var(--navy);color:#fff}.panel{display:none}.panel.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}.tile h3{font-size:14px;margin:5px 0}.tile p{font-size:12px;color:var(--muted);line-height:1.4;margin:0 0 8px}
+label{display:block;font-size:12px;font-weight:750;color:var(--navy);margin:9px 0 5px}input,select{width:100%;padding:10px;border:1px solid #cbd9e2;border-radius:10px;background:#fff;font:inherit;color:var(--ink)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.btn{border:0;border-radius:11px;padding:10px 13px;background:var(--blue);color:#fff;font-weight:750;cursor:pointer}.btn.secondary{background:#edf4f8;color:var(--navy);border:1px solid var(--line)}.btn:disabled{opacity:.45}
+.preview{background:linear-gradient(#e9f6fc 0 70%,#b8d3b1 70% 76%,#7c8b93 76% 80%,#e9f6fc 80%);border:1px solid var(--line);border-radius:15px;padding:8px 5px;margin:12px 0;overflow:hidden}
+svg{display:block;width:100%;height:auto;min-height:100px}.palette{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.swatch{border:1px solid var(--line);background:#fff;border-radius:11px;padding:9px 4px;font-size:12px;font-weight:700;color:var(--navy)}.swatch span{display:block;font-size:21px;margin-bottom:3px}.swatch.active{outline:3px solid var(--blue);background:#f0f8fd}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.savedgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.crash-left{animation:crashLeft .55s linear forwards}.crash-right{animation:crashRight .55s linear forwards}.bump{animation:bump .35s ease-in-out 4}@keyframes crashLeft{to{transform:translateX(65px)}}@keyframes crashRight{to{transform:translateX(-65px)}}@keyframes bump{0%,100%{transform:scale(1)}50%{transform:scale(1.18) rotate(-5deg)}}#movingTrain,#targetWagon{transform-box:fill-box;transform-origin:center}.wagon-hit{filter:drop-shadow(0 8px 5px #443)}#crashScene{min-height:250px} 
+.wheel-spokes{transform-box:fill-box;transform-origin:center;animation:wheelSpin .65s linear infinite}
+@keyframes wheelSpin{to{transform:rotate(360deg)}}
+#steamPuffs{animation:steamDrift 2.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:left bottom}
+@keyframes steamDrift{from{transform:translate(0,5px) scale(.92);opacity:.55}to{transform:translate(22px,-15px) scale(1.12);opacity:1}}
+#crashScene.camera-front{filter:saturate(1.12);transform:perspective(700px) rotateY(-8deg) scale(1.05)}
+#crashScene.camera-side{filter:saturate(1.05) contrast(1.04);transform:scale(1.08) translateY(2px)}
+#crashScene.camera-close{filter:contrast(1.12) saturate(1.18);transform:scale(1.2) translateY(10px)}
+#crashScene{transition:transform .5s ease,filter .5s ease;transform-origin:center}
+#steamPuffs{animation:steamRise 1.8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes steamRise{from{transform:translateY(5px);opacity:.55}to{transform:translateY(-13px);opacity:1}}.saved{background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px}.saved strong{display:block;color:var(--navy)}.saved svg{min-height:55px}.badge{display:inline-block;background:#fff3d5;color:#805d0c;border-radius:30px;padding:5px 9px;font-size:11px;font-weight:750}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}.toast{display:none;position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 15px;border-radius:30px;max-width:92%;font-size:13px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.savedgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.palette{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Little Railway">
+<meta name="mobile-web-app-capable" content="yes">
+
+</head>
+<body>
+<header><div class="top"><div class="brand"><div class="logo">🚂</div><div><h1>My Little Railway</h1><p>Train Factory • Design • Build • Discover</p></div></div><div class="stars">⭐ <b id="stars">0</b></div></div></header>
+<main>
+<section class="hero"><div><h2>Welcome, Chief Engineer!</h2><p class="sub">This is your train factory. Change parts, invent unusual trains, save your blueprints, then try building one with real LEGO or wooden trains.</p></div><div class="heroicon">🏭</div></section>
+<nav class="tabs">
+<button class="tab active" data-tab="factory">🏭 Train factory</button><button class="tab" data-tab="colouring">🎨 Colour a train</button><button class="tab" data-tab="world3d">🌍 3D World</button>
+<button class="tab" data-tab="collision">💥 Crash lab</button><button class="tab" data-tab="missions">🎯 Build missions</button><button class="tab" data-tab="collection">🏆 My blueprints</button><button class="tab" data-tab="parent">👨‍👩‍👦 Grown-up</button>
+</nav>
+<section class="panel active" id="factory">
+<div class="card">
+<h2>Design a train from parts</h2><p class="sub">Mix and match parts. There are lots of combinations, not just a fixed list of train pictures.</p>
+<div class="row"><div><label for="trainName">Give it a name</label><input id="trainName" maxlength="28" placeholder="e.g. Thunder Express"></div><div><label for="trainKind">Train family</label><select id="trainKind"><option value="engine">Locomotive + coaches</option><option value="bullet">Bullet train</option><option value="metro">Metro train</option><option value="freight">Freight train</option><option value="tram">Tram</option><option value="fantasy">Invent a fantasy train</option></select></div></div>
+<div class="preview"><svg id="trainSvg" viewBox="0 0 680 180" role="img" aria-label="Your custom train preview"></svg></div>
+<div class="row">
+<div><label for="bodyColour">Body colour</label><select id="bodyColour"><option value="#d94d45">Fire-engine red</option><option value="#347eae" selected>Ocean blue</option><option value="#3d966e">Forest green</option><option value="#edbd42">Sunshine yellow</option><option value="#875bb3">Purple</option><option value="#e88a3d">Orange</option><option value="#343f52">Midnight</option><option value="#e7e9ec">Silver</option><option value="#f4f0df">Cream</option><option value="#df78a2">Pink</option></select></div>
+<div><label for="roofColour">Roof colour</label><select id="roofColour"><option value="#34495e">Charcoal</option><option value="#f5f5f5">White</option><option value="#e5a52e">Gold</option><option value="#347eae">Blue</option><option value="#d94d45">Red</option><option value="#3d966e">Green</option></select></div>
+</div>
+<h3 style="font-size:15px;color:var(--navy);margin:15px 0 4px">Choose the front shape</h3>
+<div class="palette" id="frontPalette">
+<button class="swatch active" data-front="round"><span>🚂</span>Round</button><button class="swatch" data-front="point"><span>🚄</span>Pointed</button><button class="swatch" data-front="flat"><span>🚆</span>Flat</button><button class="swatch" data-front="slant"><span>🚅</span>Sloping</button>
+</div>
+<h3 style="font-size:15px;color:var(--navy);margin:15px 0 4px">Choose the carriage style</h3>
+<div class="palette" id="coachPalette">
+<button class="swatch active" data-coach="passenger"><span>🪟</span>Passenger</button><button class="swatch" data-coach="double"><span>🏢</span>Double deck</button><button class="swatch" data-coach="sleeper"><span>🛏️</span>Sleeper</button><button class="swatch" data-coach="dining"><span>🍽️</span>Dining</button><button class="swatch" data-coach="box"><span>📦</span>Box cargo</button><button class="swatch" data-coach="container"><span>🚢</span>Container</button><button class="swatch" data-coach="tanker"><span>🛢️</span>Tank wagon</button><button class="swatch" data-coach="coal"><span>🪨</span>Coal wagon</button><button class="swatch" data-coach="mail"><span>✉️</span>Mail</button><button class="swatch" data-coach="cattle"><span>🐄</span>Livestock</button><button class="swatch" data-coach="caboose"><span>🚃</span>Caboose</button><button class="swatch" data-coach="open"><span>🪵</span>Open wagon</button>
+</div>
+<div class="row">
+<div><label for="coachCount">Number of carriages</label><select id="coachCount"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></div>
+<div><label for="windows">Windows per coach</label><select id="windows"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+<div><label for="wheelStyle">Wheel style</label><select id="wheelStyle"><option value="small">Small wheels</option><option value="large" selected>Large wheels</option><option value="fancy">Fancy wheels</option></select></div>
+<div><label for="extra">Special feature</label><select id="extra"><option value="none">No extra</option><option value="headlight">Bright headlight</option><option value="chimney">Steam chimney</option><option value="horn">Roof horn</option><option value="antenna">Radio antenna</option><option value="stripe">Side racing stripe</option></select></div>
+</div>
+<div class="actions"><button class="btn" id="random">🎲 Surprise me!</button><button class="btn secondary" id="saveTrain">⭐ Save blueprint</button></div>
+<p class="note" style="margin-top:9px">Try the surprise button for a random design. Change any setting to customise it again.</p>
+</div>
+<div class="card"><h2>Turn your blueprint into a real build</h2><p class="sub">Can you make a real version with LEGO or wooden train pieces? If you don't have the exact part, invent a substitute. The goal is imagination, not a perfect copy.</p></div>
+</section>
+<section class="panel" id="missions"><h2 style="margin-bottom:6px">A new engineering challenge</h2><p class="sub" style="margin-bottom:12px">Pick a challenge, build it with real toys, and ask a grown-up to check it. These are offline missions.</p><div class="grid" id="missionGrid"></div></section>
+<section class="panel" id="collection"><h2>My train blueprints</h2><p class="sub" style="margin-bottom:12px">Your saved inventions stay in this browser on this device.</p><div class="savedgrid" id="savedGrid"></div></section>
+<section class="panel" id="parent"><div class="card"><h2>Grown-up station</h2><p class="sub">Approve a real-world build after checking it together.</p><label for="approve">Completed challenge</label><select id="approve"></select><button class="btn" id="approveBtn" style="margin-top:10px">Approve and award stars</button><p class="note" style="margin-top:12px">Keep app visits short. Let most of the fun happen with real trains, LEGO, drawing and building. Progress is saved only on this device.</p><button class="btn secondary" id="reset" style="margin-top:10px">Reset progress</button></div></section>
+
+<section class="panel" id="collision">
+<div class="card">
+<h2>💥 Railway Crash-Test Lab</h2>
+<p class="sub">A pretend, cartoon-style train safety experiment. Set up two toy trains, choose their speed and see what happens when they meet. No realistic injuries or frightening scenes — this is about learning how railway safety works.</p>
+<div class="row">
+<div><label for="crashTrainType">Choose the crashing train</label><select id="crashTrainType"><option value="steam" selected>🚂 Steam locomotive</option><option value="diesel">🚆 Diesel locomotive</option><option value="electric">🚄 Electric train</option><option value="bullet">🚅 Bullet train</option><option value="freight">🚂 Freight locomotive</option></select></div>
+<div><label for="crashSpeed">Train speed</label><select id="crashSpeed"><option value="1">Slow</option><option value="2">Medium</option><option value="3" selected>Fast</option></select></div>
+<div><label for="crashSetup">Crash scenario</label><select id="crashSetup"><option value="meet" selected>💥 Two trains crash head-on</option><option value="barrier">🚧 Train crashes into a soft barrier</option><option value="brake">🛑 Emergency braking test</option></select></div>
+</div>
+<div class="row" style="margin:10px 0">
+ <div><label for="trainCamera">Animation camera</label><select id="trainCamera">
+  <option value="wide">🌄 Wide railway view</option>
+  <option value="front">🚂 Front approach view</option>
+  <option value="side">🚃 Side tracking view</option>
+  <option value="close">⚙️ Close-up view</option>
+ </select></div>
+ <div><label for="motionStyle">Train movement</label><select id="motionStyle">
+  <option value="smooth">Smooth journey</option><option value="express">Express speed</option>
+ </select></div>
+</div>
+<div class="preview" style="padding:0;background:#9bc8e9;overflow:hidden">
+<svg id="crashScene" viewBox="0 0 900 390" role="img" aria-label="Animated railway crash test with a steam train, tracks, hills and dust">
+<defs>
+ <linearGradient id="skyGrad" x2="0" y2="1"><stop stop-color="#73b9ed"/><stop offset="1" stop-color="#e6f5ff"/></linearGradient>
+ <linearGradient id="hillGrad" x2="0" y2="1"><stop stop-color="#729c5e"/><stop offset="1" stop-color="#b2b56b"/></linearGradient>
+ <linearGradient id="engineGrad" x2="0" y2="1"><stop stop-color="#526c57"/><stop offset="1" stop-color="#1e3029"/></linearGradient>
+ <filter id="softBlur"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>
+<rect width="900" height="390" fill="url(#skyGrad)"/>
+<path d="M0 175 Q100 65 225 150 T470 135 T720 145 T900 100 V300 H0Z" fill="#7e9d73"/>
+<path d="M0 205 Q130 140 270 195 T550 180 T900 170 V330 H0Z" fill="url(#hillGrad)"/>
+<path d="M0 265 L900 230 V390 H0Z" fill="#b5a477"/>
+<!-- distant trees -->
+<g fill="#47764a"><circle cx="80" cy="203" r="24"/><circle cx="112" cy="195" r="28"/><circle cx="155" cy="207" r="22"/><circle cx="770" cy="193" r="25"/><circle cx="812" cy="185" r="31"/><circle cx="855" cy="199" r="23"/></g>
+<!-- gravel bed and rails -->
+<path d="M0 300 L900 260 L900 390 L0 390Z" fill="#777d78"/>
+<path d="M0 306 L900 266 M0 358 L900 318" stroke="#3c4143" stroke-width="12"/>
+<path d="M0 300 L900 260 M0 352 L900 312" stroke="#c6c9c5" stroke-width="5"/>
+<g stroke="#5c4938" stroke-width="8">
+<path d="M-10 303 l-5 58"/><path d="M32 302 l-5 58"/><path d="M74 300 l-5 58"/><path d="M116 298 l-5 58"/><path d="M158 297 l-5 58"/><path d="M200 295 l-5 58"/><path d="M242 293 l-5 58"/><path d="M284 291 l-5 58"/><path d="M326 289 l-5 58"/><path d="M368 287 l-5 58"/><path d="M410 285 l-5 58"/><path d="M452 284 l-5 58"/><path d="M494 282 l-5 58"/><path d="M536 280 l-5 58"/><path d="M578 278 l-5 58"/><path d="M620 276 l-5 58"/><path d="M662 274 l-5 58"/><path d="M704 273 l-5 58"/><path d="M746 271 l-5 58"/><path d="M788 269 l-5 58"/><path d="M830 267 l-5 58"/><path d="M872 265 l-5 58"/><path d="M914 263 l-5 58"/>
+</g>
+<!-- distant second track -->
+<path d="M0 255 L900 220 M0 280 L900 245" stroke="#4b4e4d" stroke-width="6"/>
+<g id="targetWagon" transform="translate(610 170)">
+ <!-- second train facing the oncoming locomotive -->
+ <g>
+  <rect x="0" y="184" width="125" height="64" rx="7" fill="#315f91" stroke="#1e354e" stroke-width="5"/>
+  <path d="M12 195h27v26H12z M48 195h27v26H48z M84 195h27v26H84z" fill="#b9e3f3" stroke="#263d50" stroke-width="3"/>
+  <rect x="0" y="240" width="125" height="9" fill="#292d2d"/>
+  <circle cx="27" cy="255" r="14" fill="#222"/><circle cx="99" cy="255" r="14" fill="#222"/>
+  <rect x="130" y="184" width="125" height="64" rx="7" fill="#315f91" stroke="#1e354e" stroke-width="5"/>
+  <path d="M142 195h27v26h-27z M178 195h27v26h-27z M214 195h27v26h-27z" fill="#b9e3f3" stroke="#263d50" stroke-width="3"/>
+  <rect x="130" y="240" width="125" height="9" fill="#292d2d"/>
+  <circle cx="157" cy="255" r="14" fill="#222"/><circle cx="229" cy="255" r="14" fill="#222"/>
+  <!-- blue locomotive at the front, facing left -->
+  <path d="M265 225h105v-43q0-20-20-20h-55q-18 0-25 20z" fill="#27628c" stroke="#17364e" stroke-width="5"/>
+  <rect x="285" y="143" width="58" height="40" rx="10" fill="#397ca5" stroke="#17364e" stroke-width="4"/>
+  <rect x="300" y="151" width="28" height="20" fill="#bde6f4"/>
+  <path d="M265 225h112v20H265z" fill="#d8b34d"/>
+  <circle cx="292" cy="238" r="19" fill="#242a2c" stroke="#aaa" stroke-width="5"/>
+  <circle cx="352" cy="238" r="19" fill="#242a2c" stroke="#aaa" stroke-width="5"/>
+  <rect x="250" y="210" width="20" height="14" rx="4" fill="#d6d8d3"/>
+ </g>
+</g>
+<!-- locomotive and coaches are one animated group -->
+<g id="movingTrain" transform="translate(-360 0)">
+ <g id="coaches">
+  <g transform="translate(0 0)">
+   <rect x="0" y="184" width="135" height="72" rx="8" fill="#8c302c" stroke="#392d2a" stroke-width="5"/>
+   <path d="M12 195h30v30H12z M52 195h30v30H52z M92 195h30v30H92z" fill="#a9d7e8" stroke="#34454a" stroke-width="4"/>
+   <rect x="0" y="246" width="135" height="9" fill="#292d2d"/>
+   <circle cx="28" cy="263" r="15" fill="#222"/><circle cx="108" cy="263" r="15" fill="#222"/>
+  </g>
+  <g transform="translate(137 0)">
+   <rect x="0" y="184" width="135" height="72" rx="8" fill="#8c302c" stroke="#392d2a" stroke-width="5"/>
+   <path d="M12 195h30v30H12z M52 195h30v30H52z M92 195h30v30H92z" fill="#a9d7e8" stroke="#34454a" stroke-width="4"/>
+   <rect x="0" y="246" width="135" height="9" fill="#292d2d"/>
+   <circle cx="28" cy="263" r="15" fill="#222"/><circle cx="108" cy="263" r="15" fill="#222"/>
+  </g>
+ </g>
+ <!-- green steam locomotive -->
+ <g id="crashEngine" transform="translate(280 0)">
+  <rect x="5" y="218" width="205" height="43" rx="8" fill="#a12f2b" stroke="#282c2b" stroke-width="5"/>
+  <path d="M30 145 Q30 130 52 130 H160 Q181 130 190 158 L205 220 H22Z" fill="url(#engineGrad)" stroke="#1c2823" stroke-width="6"/>
+  <rect x="48" y="107" width="92" height="56" rx="17" fill="#354b3d" stroke="#1d2b25" stroke-width="5"/>
+  <rect x="64" y="91" width="22" height="31" rx="5" fill="#252d2b"/>
+  <rect x="65" y="82" width="20" height="12" fill="#202523"/>
+  <circle cx="73" cy="204" r="37" fill="#262d2b" stroke="#a9a9a0" stroke-width="7"/>
+  <circle cx="73" cy="204" r="10" fill="#b9b9ae"/>
+  <g class="wheel-spokes" transform="translate(73 204)" stroke="#d2d0c4" stroke-width="3"><path d="M0 -26V26 M-26 0H26 M-18 -18L18 18 M18 -18L-18 18"/></g>
+  <circle cx="166" cy="216" r="26" fill="#242a29" stroke="#aaa99f" stroke-width="6"/>
+  <circle cx="166" cy="216" r="8" fill="#b9b9ae"/>
+  <g class="wheel-spokes" transform="translate(166 216)" stroke="#d2d0c4" stroke-width="3"><path d="M0 -18V18 M-18 0H18 M-13 -13L13 13 M13 -13L-13 13"/></g>
+  <path d="M20 174h-20v44h30 M180 174h24v40" fill="none" stroke="#202725" stroke-width="9"/>
+  <rect x="189" y="178" width="28" height="24" rx="5" fill="#b9b8aa"/>
+  <rect x="25" y="229" width="210" height="9" fill="#c1a34e"/>
+  <path d="M0 260h238" stroke="#252a29" stroke-width="9"/>
+ </g>
+</g>
+<g id="steamPuffs" opacity="1">
+ <ellipse cx="340" cy="88" rx="24" ry="17" fill="#fff" opacity=".88"/>
+ <ellipse cx="365" cy="66" rx="30" ry="22" fill="#fff" opacity=".82"/>
+ <ellipse cx="399" cy="48" rx="35" ry="25" fill="#f8fcff" opacity=".78"/>
+ <ellipse cx="438" cy="40" rx="29" ry="20" fill="#fff" opacity=".72"/>
+ <ellipse cx="475" cy="54" rx="22" ry="16" fill="#fff" opacity=".68"/>
+ <ellipse cx="500" cy="34" rx="17" ry="13" fill="#fff" opacity=".6"/>
+</g>
+<g id="dustCloud" opacity="0">
+ <ellipse cx="600" cy="270" rx="95" ry="40" fill="#d4bd91" filter="url(#softBlur)"/>
+ <ellipse cx="675" cy="255" rx="80" ry="35" fill="#d4bd91" filter="url(#softBlur)"/>
+</g>
+<g id="sadTrainFaces" opacity="0">
+ <g transform="translate(505 112)">
+  <circle cx="0" cy="0" r="23" fill="#fff4dc" stroke="#8b5a39" stroke-width="3"/>
+  <circle cx="-8" cy="-5" r="3.5" fill="#263746"/><circle cx="8" cy="-5" r="3.5" fill="#263746"/>
+  <path d="M-8 10 Q0 2 8 10" fill="none" stroke="#263746" stroke-width="3" stroke-linecap="round"/>
+  <path d="M-16 4 Q-22 13 -15 18 Q-8 15 -16 4" fill="#76c8ee"/>
+ </g>
+ <g transform="translate(745 118)">
+  <circle cx="0" cy="0" r="23" fill="#fff4dc" stroke="#8b5a39" stroke-width="3"/>
+  <circle cx="-8" cy="-5" r="3.5" fill="#263746"/><circle cx="8" cy="-5" r="3.5" fill="#263746"/>
+  <path d="M-8 10 Q0 2 8 10" fill="none" stroke="#263746" stroke-width="3" stroke-linecap="round"/>
+  <path d="M16 4 Q22 13 15 18 Q8 15 16 4" fill="#76c8ee"/>
+ </g>
+ <rect x="540" y="70" width="190" height="34" rx="16" fill="#fff" stroke="#9a6b54" stroke-width="2"/>
+ <text x="635" y="92" text-anchor="middle" font-size="16" font-weight="700" fill="#6a4537">Oh no! We need repairs.</text>
+</g>
+<g id="impactFlash" opacity="0"><circle cx="650" cy="205" r="95" fill="#ffe27b" filter="url(#softBlur)"/><path d="M650 115l15 65 55-36-35 57 65 10-66 12 30 60-50-47-33 62 12-70-65 7 58-34-45-48 61 27z" fill="#fff3bb"/></g>
+<text x="24" y="34" font-size="19" font-weight="700" fill="#173b5e">RAILWAY CRASH TEST • SIMULATION</text>
+</svg>
+<div id="crashResult" class="note" style="text-align:center;padding:5px">Ready for a safety test? Press Start test.</div>
+</div>
+<div class="actions">
+<button class="btn" id="startCrash">▶ Start test</button>
+<button class="btn secondary" id="resetCrash">↻ Reset</button>
+</div>
+<p class="note" style="margin-top:10px">After the test, try these questions together: Why do trains need space to stop? What do signals tell drivers? Why must we stay behind railway safety lines?</p>
+</div>
+
+<div class="card" id="rescueLab">
+<h2>🛠️ Train Accident Investigation & Rescue Lab</h2>
+<p class="sub">Choose a railway problem, inspect the clues, then decide how the repair crew can make the track safe again.</p>
+<div class="row" style="margin-top:12px">
+ <div><label for="incidentChoice">Choose an incident</label>
+ <select id="incidentChoice">
+  <option value="collision">💥 Two trains have crashed</option>
+  <option value="derail">🚂 Train has left the track</option>
+  <option value="broken">🛤️ Broken railway track</option>
+  <option value="obstacle">📦 Object blocking the track</option>
+  <option value="signal">🚦 Signal has stopped working</option>
+ </select></div>
+</div>
+<div class="preview" style="background:linear-gradient(#dff2ff,#f4f7e8);text-align:center;margin-top:10px">
+ <div id="incidentPicture" style="font-size:58px">🚂〰️🛤️</div>
+ <h3 id="incidentTitle" style="margin:5px 0;color:var(--navy)">Derailment investigation</h3>
+ <p id="incidentStory" class="sub">A toy train has come off the rails. The line must be checked before another train can travel.</p>
+</div>
+<div id="trainInspection" style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#f8fbff">
+ <h3 style="margin:0 0 8px;color:var(--navy)">🔍 Inspect the trains</h3>
+ <p class="sub">Tap FRONT, WHEELS, CARRIAGES or TRACK below. A closer inspection message will appear underneath.</p>
+ <div class="actions" style="margin-top:8px">
+  <button class="btn secondary inspect-part" data-part="front">🚂 Front</button>
+  <button class="btn secondary inspect-part" data-part="wheels">⚙️ Wheels</button>
+  <button class="btn secondary inspect-part" data-part="carriages">🚃 Carriages</button>
+  <button class="btn secondary inspect-part" data-part="track">🛤️ Track</button>
+ </div>
+ <div id="partInspection" class="note" style="margin-top:9px" aria-live="polite">Choose a part to inspect it.</div>
+</div>
+<div class="actions" style="margin-top:10px">
+ <button class="btn" id="inspectClues">🔎 Inspect clues</button>
+ <button class="btn secondary" id="resetInvestigation">↻ Start again</button>
+</div>
+<div id="clueBox" class="note" style="margin-top:10px;padding:10px;background:#f5f8fb;border-radius:10px">First, inspect the scene to find out what happened.</div>
+<div style="margin-top:12px">
+ <label for="repairChoice">What should the railway crew do first?</label>
+ <select id="repairChoice" style="width:100%;margin-top:5px">
+  <option value="">Choose a safe action…</option>
+ </select>
+ <button class="btn" id="checkRepair" style="margin-top:10px">Check my plan</button>
+</div>
+<div id="repairFeedback" class="note" style="margin-top:10px" aria-live="polite"></div>
+</div>
+<div class="card">
+<h2>🚦 Safety engineer challenge</h2>
+<p class="sub">Build a safe railway with your real toys: add a signal, a station stop and a buffer at the end of a track. Explain how each one helps keep trains safe.</p>
+</div>
+</section>
+
+
+<section class="panel" id="colouring">
+ <div class="card">
+  <h2>🎨 Colour your own train</h2>
+  <p class="sub">Choose a colour, then tap any part of the train to paint it. Try different colours and make your own special train!</p>
+  <div class="row" style="margin-top:10px">
+   <div><label>Pick a colour</label><div id="colourChoices" class="palette">
+    <button type="button" class="swatch active" data-paint="#e84b4b"><span style="color:#e84b4b">●</span>Red</button>
+    <button type="button" class="swatch" data-paint="#347eae"><span style="color:#347eae">●</span>Blue</button>
+    <button type="button" class="swatch" data-paint="#39a66b"><span style="color:#39a66b">●</span>Green</button>
+    <button type="button" class="swatch" data-paint="#f4c542"><span style="color:#f4c542">●</span>Yellow</button>
+    <button type="button" class="swatch" data-paint="#ed8b36"><span style="color:#ed8b36">●</span>Orange</button>
+    <button type="button" class="swatch" data-paint="#9566c7"><span style="color:#9566c7">●</span>Purple</button>
+    <button type="button" class="swatch" data-paint="#ed83ad"><span style="color:#ed83ad">●</span>Pink</button>
+    <button type="button" class="swatch" data-paint="#55c7c2"><span style="color:#55c7c2">●</span>Turquoise</button>
+    <button type="button" class="swatch" data-paint="#f4f0df"><span style="color:#b8b2a3">●</span>Cream</button>
+   </div></div>
+   <div>
+    <label>Painting tools</label>
+    <div class="actions">
+     <button type="button" class="btn secondary" id="paintAll">Paint whole train</button>
+     <button type="button" class="btn secondary" id="paintReset">Start again</button>
+     <button type="button" class="btn secondary" id="paintPrint">Print picture</button>
+    </div>
+    <p class="note" id="paintMessage" aria-live="polite" style="margin-top:10px">Selected colour: Red. Tap a train part to colour it.</p>
+   </div>
+  </div>
+  <div class="preview" style="background:linear-gradient(#eaf6fc 0 72%,#b8d3b1 72% 100%);padding:14px">
+   <svg id="colourTrainSvg" viewBox="0 0 760 330" role="img" aria-label="A train colouring picture. Tap the locomotive, roof, windows, wheels, and carriages to colour them.">
+    <g stroke="#263746" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+     <path class="paint-part" data-part="engine" fill="#ffffff" d="M85 185 L85 130 Q85 112 105 112 L280 112 L310 145 L310 225 L85 225 Z"/>
+     <path class="paint-part" data-part="roof" fill="#ffffff" d="M98 112 L98 91 Q98 78 115 78 L257 78 Q274 78 274 95 L274 112 Z"/>
+     <path class="paint-part" data-part="chimney" fill="#ffffff" d="M125 78 L125 48 L158 48 L158 78 Z"/>
+     <path class="paint-part" data-part="front" fill="#ffffff" d="M310 145 L340 170 L340 225 L310 225 Z"/>
+     <path class="paint-part" data-part="coach1" fill="#ffffff" d="M365 145 L520 145 L520 225 L365 225 Z"/>
+     <path class="paint-part" data-part="coach2" fill="#ffffff" d="M545 145 L690 145 L690 225 L545 225 Z"/>
+     <path class="paint-part" data-part="coachroof" fill="#ffffff" d="M355 133 L530 133 L530 151 L355 151 Z M535 133 L700 133 L700 151 L535 151 Z"/>
+     <path class="paint-part" data-part="window" fill="#ffffff" d="M120 130 L170 130 L170 172 L120 172 Z M190 130 L240 130 L240 172 L190 172 Z M390 160 L430 160 L430 195 L390 195 Z M450 160 L495 160 L495 195 L450 195 Z M570 160 L610 160 L610 195 L570 195 Z M630 160 L675 160 L675 195 L630 195 Z"/>
+     <path class="paint-part" data-part="buffer" fill="#ffffff" d="M75 205 L90 205 L90 233 L75 233 Z M335 205 L350 205 L350 233 L335 233 Z M515 205 L535 205 L535 233 L515 233 Z M685 205 L705 205 L705 233 L685 233 Z"/>
+     <path fill="#64727c" d="M70 225 L710 225 L710 241 L70 241 Z"/>
+     <g class="paint-part" data-part="wheels" fill="#ffffff">
+      <circle cx="135" cy="242" r="25"/><circle cx="265" cy="242" r="25"/>
+      <circle cx="410" cy="242" r="22"/><circle cx="485" cy="242" r="22"/>
+      <circle cx="590" cy="242" r="22"/><circle cx="665" cy="242" r="22"/>
+     </g>
+    </g>
+    <g fill="#263746"><circle cx="135" cy="242" r="5"/><circle cx="265" cy="242" r="5"/><circle cx="410" cy="242" r="5"/><circle cx="485" cy="242" r="5"/><circle cx="590" cy="242" r="5"/><circle cx="665" cy="242" r="5"/></g>
+    <path d="M45 275 H720" stroke="#7c8b93" stroke-width="8" stroke-linecap="round"/>
+    <g fill="#263746" font-size="16" font-weight="700"><text x="380" y="305" text-anchor="middle">My Colourful Train</text></g>
+   </svg>
+  </div>
+  <p class="note">Tip: You can colour the engine, roof, chimney, windows, wheels and each carriage separately.</p>
+ </div>
+</section>
+<section class="panel" id="world3d">
+ <div class="card">
+  <h2>🌍 My Little Railway – 3D World</h2>
+  <p class="sub">Explore a colourful 3D railway. Drive a train, change the view, sound the whistle and try a gentle rescue mission.</p>
+  <div class="row" style="margin-top:12px">
+   <div><label for="worldTrain">Choose your train</label>
+    <select id="worldTrain">
+     <option value="steam">🚂 Steam locomotive</option>
+     <option value="diesel">🚆 Diesel locomotive</option>
+     <option value="electric">🚄 Electric train</option>
+     <option value="bullet">🚅 Bullet train</option>
+     <option value="freight">🚃 Freight train</option>
+    </select>
+   </div>
+   <div><label for="worldSpeed">Speed</label>
+    <select id="worldSpeed"><option value="0">Parked</option><option value="0.5">Slow</option><option value="1.2" selected>Normal</option><option value="2.2">Express</option></select>
+   </div>
+  </div>
+  <div id="railway3d" style="height:390px;min-height:280px;border-radius:15px;overflow:hidden;background:linear-gradient(#83c8f3,#d8edfa);position:relative;margin-top:12px">
+   <div id="worldLoading" style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#173b5e;font-weight:700;z-index:2">🚂 Preparing your 3D railway…</div>
+   <div id="worldHud" style="position:absolute;left:10px;top:10px;z-index:1;background:#ffffffdc;border-radius:10px;padding:7px 10px;font-size:12px;color:#173b5e">3D Railway World</div>
+  </div>
+  <div class="actions" style="margin-top:10px">
+   <button class="btn" id="worldDrive">▶ Drive</button>
+   <button class="btn secondary" id="worldStop">⏸ Stop</button>
+   <button class="btn secondary" id="worldWhistle">🔊 Whistle</button>
+   <button class="btn secondary" id="worldCamera">🎥 Change view</button>
+   <button class="btn secondary" id="worldRescue">🛠️ Rescue mission</button>
+   <button class="btn secondary" id="worldSignal">🚦 Signal: Green</button>
+   <button class="btn secondary" id="worldStation">🚉 Station: Open</button>
+   <button class="btn secondary" id="worldCrossing">🚧 Crossing: Closed</button>
+  </div>
+  <p id="worldMessage" class="note" style="margin-top:10px">Drag to look around. Use the controls to drive your train around the railway.</p>
+  <p class="note" style="margin-top:6px">Tip: This 3D scene loads Three.js from the internet, so the device needs an internet connection. No app installation is required.</p>
+ </div>
+ <div class="card">
+  <h2>🎮 How to explore</h2>
+  <p class="sub">Drag the scene to look around. Choose a train and speed, then press Drive. Use Change view to switch between follow and wide views. Rescue mission places a toy wagon near the station for a pretend recovery task.</p>
+ </div>
+</section>
+
+<footer>Lightweight train creativity workshop • No ads • No account</footer>
+</main><div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+let design={front:"round",coach:"passenger"};
+let state;try{state=JSON.parse(localStorage.getItem("railwayV6"))||{stars:0,done:[],trains:[]}}catch(e){state={stars:0,done:[],trains:[]}}
+const challenges=[
+["bridge","🌉","Bridge builder","Build a bridge that your train can cross.",10],
+["tunnel","⛰️","Mountain tunnel","Make a tunnel with blocks and test your train.",10],
+["city","🏙️","Railway city","Build a station, houses and a park around your tracks.",15],
+["freight","📦","Cargo delivery","Make a freight train and load six pretend packages.",10],
+["long","🚃","Longest passenger train","Build the longest train you can from your wooden pieces.",10],
+["rescue","🚒","Rescue railway","Invent a rescue train and a story about its mission.",15],
+["night","🌙","Night express","Design a train that could travel at night. Add headlights.",10],
+["future","🚀","Future train","Build a train from the future using unusual shapes.",15],
+["tiny","🐜","Tiny train","Build the smallest train that can still move on your track.",10],
+["giant","🐘","Giant train","Build a huge train with at least four carriages.",15],
+["station","🏗️","Station architect","Build a station with a platform and a roof.",10],
+["loop","🔁","Track loop","Create a loop and see if your train can go all the way around.",10],
+["zoo","🦁","Zoo express","Build a train that could take visitors to a pretend zoo.",10],
+["mail","✉️","Mail train","Make a train to deliver pretend letters around the house.",10],
+["food","🍎","Snack delivery","Create a food delivery wagon and load pretend supplies.",10],
+["mountain","🏔️","Mountain explorer","Build a train for a journey through the mountains.",15],
+["airport","✈️","Airport connector","Build a station that connects to a pretend airport.",10],
+["double","🏢","Double-decker","Build a carriage with two levels.",15],
+["colour","🌈","Rainbow train","Use at least three colours in your train design.",10],
+["invent","💡","Invent a new train","Make up a train type that nobody has seen before.",15],
+["sort","🧺","Train sorting yard","Sort your trains into passenger, freight and special trains.",10],
+["signal","🚦","Signal master","Make signals for your railway and explain what they mean.",10],
+["coast","🏖️","Coastal railway","Build a railway beside a pretend beach or sea.",10],
+["farm","🐄","Farm freight","Create a wagon for farm animals or produce.",10],
+["repair","🔧","Train repair shop","Build a pretend workshop where a train can be repaired.",15],
+["map","🗺️","Plan a route","Draw a map showing three stations and the route between them.",10],
+["speed","⚡","Speed design","Design a train that looks fast. Explain what makes it aerodynamic.",10],
+["sleep","🛏️","Sleeper express","Build a train for passengers travelling overnight.",10],
+["eco","🌱","Eco train","Invent a train that is kind to the environment.",15],
+["free","🎨","Free-build day","Build anything railway-related that you can imagine.",10]
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function wheel(x,y,r,style){let extra=style==="fancy"?`<circle cx="${x}" cy="${y}" r="${r*.48}" fill="#d6a33b"/><circle cx="${x}" cy="${y}" r="${r*.18}" fill="#fff"/>`:"";return `<circle cx="${x}" cy="${y}" r="${r}" fill="#263746" stroke="#111f2a" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r*.55}" fill="#aab9c2"/>${extra}`;}
+function renderTrain(){
+ let body=$("bodyColour").value,roof=$("roofColour").value,front=design.front,coach=design.coach,n=+$("coachCount").value,w=+$("windows").value,wheelStyle=$("wheelStyle").value,extra=$("extra").value;
+ let parts=[],x=10,base=body;
+ let frontShape=front==="point"?`<path d="M${x+100} 72 L${x+128} 89 L${x+128} 112 L${x+100} 112Z" fill="${base}"/>`:front==="slant"?`<path d="M${x+83} 72 L${x+125} 91 L${x+125} 112 L${x+83} 112Z" fill="${base}"/>`:`<rect x="${x+75}" y="72" width="53" height="40" rx="${front==="round"?18:3}" fill="${base}"/>`;
+ parts.push(`<rect x="${x+8}" y="87" width="82" height="42" rx="8" fill="${base}" stroke="#243b50" stroke-width="2"/>${frontShape}<rect x="${x+16}" y="70" width="60" height="20" rx="6" fill="${roof}"/>`);
+ if(extra==="chimney")parts.push(`<rect x="${x+35}" y="53" width="12" height="20" rx="2" fill="${roof}"/><ellipse cx="${x+41}" cy="53" rx="8" ry="4" fill="${roof}"/>`);
+ if(extra==="headlight")parts.push(`<circle cx="${x+121}" cy="98" r="7" fill="#fff3a1" stroke="#c18b1b" stroke-width="2"/>`);
+ if(extra==="horn")parts.push(`<path d="M${x+52} 70 l4 -13 l8 13" fill="${roof}"/>`);
+ if(extra==="antenna")parts.push(`<path d="M${x+55} 70 v-22 m-7 4 q7 -8 14 0" stroke="${roof}" stroke-width="3" fill="none"/>`);
+ if(extra==="stripe")parts.push(`<path d="M${x+12} 105 H${x+118}" stroke="#fff4d8" stroke-width="5"/>`);
+ parts.push(wheel(x+35,132,wheelStyle==="small"?9:wheelStyle==="fancy"?12:11,wheelStyle),wheel(x+91,132,wheelStyle==="small"?9:wheelStyle==="fancy"?12:11,wheelStyle));
+ x+=135;
+ for(let i=0;i<n;i++){
+ let width=82, y=79, coachShape="";
+ if(coach==="tanker")coachShape=`<rect x="${x}" y="78" width="${width}" height="37" rx="18" fill="${base}" stroke="#243b50" stroke-width="2"/><path d="M${x+15} 78 v-8 h52 v8" stroke="${roof}" stroke-width="5" fill="none"/>`;
+ else if(coach==="container")coachShape=`<rect x="${x}" y="69" width="${width}" height="45" rx="3" fill="${base}" stroke="#243b50" stroke-width="2"/><path d="${Array.from({length:6},(_,j)=>`M${x+10+j*12} 72 v39`).join(" ")}" stroke="${roof}" stroke-width="2"/>`;
+ else if(coach==="box"||coach==="coal"||coach==="open")coachShape=`<path d="M${x+4} 115 V${coach==="coal"?78:coach==="open"?88:72} H${x+width-4} V115Z" fill="${base}" stroke="#243b50" stroke-width="2"/>`;
+ else if(coach==="double")coachShape=`<rect x="${x}" y="64" width="${width}" height="53" rx="5" fill="${base}" stroke="#243b50" stroke-width="2"/><rect x="${x+5}" y="57" width="${width-10}" height="10" rx="3" fill="${roof}"/>`;
+ else coachShape=`<rect x="${x}" y="${y}" width="${width}" height="38" rx="5" fill="${base}" stroke="#243b50" stroke-width="2"/>`;
+ parts.push(coachShape);
+ if(["passenger","double","sleeper","dining","mail","caboose"].includes(coach)){
+ let rows=coach==="double"?2:1;
+ for(let row=0;row<rows;row++)for(let j=0;j<w;j++){let wx=x+8+j*(66/Math.max(1,w-1));parts.push(`<rect x="${wx}" y="${coach==="double"?69+row*22:88}" width="9" height="12" rx="2" fill="#d9f3ff" stroke="${roof}" stroke-width="1.5"/>`)}
+ }
+ if(coach==="cattle")parts.push(`<text x="${x+40}" y="102" text-anchor="middle" font-size="23">🐄</text>`);
+ if(coach==="sleeper")parts.push(`<text x="${x+40}" y="105" text-anchor="middle" font-size="13">Zz</text>`);
+ parts.push(wheel(x+18,132,wheelStyle==="small"?8:10,wheelStyle),wheel(x+65,132,wheelStyle==="small"?8:10,wheelStyle));
+ x+=91;
+ }
+ let width=Math.max(680,x+5),svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 170">${parts.join("")}<path d="M0 147 H${width}" stroke="#596b75" stroke-width="4" stroke-dasharray="14 8"/></svg>`;
+ $("trainSvg").outerHTML=svg.replace("<svg ","<svg id=\"trainSvg\" ");
+}
+function render(){
+ $("stars").textContent=state.stars;
+ $("missionGrid").innerHTML=challenges.map(c=>{let done=state.done.includes(c[0]);return `<article class="tile"><div style="font-size:25px">${c[1]}</div><h3>${c[2]}</h3><p>${c[3]}</p><p><b>⭐ ${c[4]} stars</b></p><button class="btn ${done?'secondary':''}" ${done?'disabled':''} onclick="chooseChallenge('${c[0]}')">${done?'✓ Completed':'Choose mission'}</button></article>`}).join("");
+ $("approve").innerHTML=challenges.filter(c=>!state.done.includes(c[0])).map(c=>`<option value="${c[0]}">${c[2]} (+${c[4]} stars)</option>`).join("")||'<option value="">All challenges completed</option>';
+ $("savedGrid").innerHTML=state.trains.length?state.trains.map(t=>`<article class="saved"><div style="font-size:11px;color:var(--muted)">${esc(t.kind)}</div><strong>${esc(t.name)}</strong><div style="font-size:12px;margin-top:5px">${esc(t.summary)}</div><span class="badge">Blueprint saved</span></article>`).join(""):'<div class="tile"><p class="note">No blueprints yet. Invent a train in the factory and save it here.</p></div>';
+}
+function currentSummary(){return `${design.front} front • ${$("coachCount").value} ${design.coach} coaches • ${$("bodyColour").selectedOptions[0].text}`;}
+document.querySelectorAll("[data-front]").forEach(b=>b.onclick=()=>{design.front=b.dataset.front;document.querySelectorAll("[data-front]").forEach(x=>x.classList.toggle("active",x===b));renderTrain()});
+document.querySelectorAll("[data-coach]").forEach(b=>b.onclick=()=>{design.coach=b.dataset.coach;document.querySelectorAll("[data-coach]").forEach(x=>x.classList.toggle("active",x===b));renderTrain()});
+["bodyColour","roofColour","coachCount","windows","wheelStyle","extra","trainKind"].forEach(id=>$(id).addEventListener("change",renderTrain));
+$("random").onclick=()=>{let fronts=["round","point","flat","slant"],coaches=["passenger","double","sleeper","dining","box","container","tanker","coal","mail","cattle","caboose","open"],colours=["#d94d45","#347eae","#3d966e","#edbd42","#875bb3","#e88a3d","#343f52","#e7e9ec","#df78a2"];design.front=fronts[Math.floor(Math.random()*fronts.length)];design.coach=coaches[Math.floor(Math.random()*coaches.length)];$("bodyColour").value=colours[Math.floor(Math.random()*colours.length)];$("coachCount").value=1+Math.floor(Math.random()*6);$("windows").value=2+Math.floor(Math.random()*4);$("extra").selectedIndex=Math.floor(Math.random()*$("extra").options.length);document.querySelectorAll("[data-front]").forEach(x=>x.classList.toggle("active",x.dataset.front===design.front));document.querySelectorAll("[data-coach]").forEach(x=>x.classList.toggle("active",x.dataset.coach===design.coach));renderTrain();toast("A surprise train design! Change it to make it your own.")};
+$("saveTrain").onclick=()=>{let name=$("trainName").value.trim();if(!name){toast("Give your train a name first!");$("trainName").focus();return}let kind=$("trainKind").selectedOptions[0].text;state.trains.push({name,kind,summary:currentSummary()});localStorage.setItem("railwayV6",JSON.stringify(state));render();toast("Blueprint saved! Try building it with your toys.")};
+function chooseChallenge(id){$("approve").value=id;document.querySelector('[data-tab="parent"]').click();toast("Mission selected. Now build it away from the phone!")};
+$("approveBtn").onclick=()=>{let c=challenges.find(x=>x[0]===$("approve").value);if(!c||state.done.includes(c[0]))return;state.done.push(c[0]);state.stars+=c[4];localStorage.setItem("railwayV6",JSON.stringify(state));render();toast("Well done, engineer! You earned "+c[4]+" stars.")};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===b.dataset.tab))});
+$("reset").onclick=()=>{if(confirm("Reset stars, completed challenges and blueprints on this device?")){state={stars:0,done:[],trains:[]};localStorage.setItem("railwayV6",JSON.stringify(state));render();toast("Progress reset.")}};
+function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2300)}
+
+let crashTimers=[];
+function clearCrashTimers(){crashTimers.forEach(clearTimeout);crashTimers=[]}
+function setCrashTrainType(){
+ const type=$("crashTrainType").value, engine=$("crashEngine");
+ const body=engine.querySelector("path");
+ const colours={steam:"#354b3d",diesel:"#315d78",electric:"#286b9c",bullet:"#d9e3e8",freight:"#8b6330"};
+ engine.querySelectorAll("path,rect").forEach(el=>{
+   if(el.getAttribute("fill")==="url(#engineGrad)" || el.getAttribute("fill")==="#354b3d") el.setAttribute("fill",colours[type]);
+ });
+ const plume=$("steamPuffs");
+ plume.style.display=type==="steam"?"":"none";
+ $("crashScene").setAttribute("aria-label",type+" locomotive crash test on railway tracks");
+}
+$("crashTrainType").addEventListener("change",()=>{setCrashTrainType();});
+function resetCrash(){
+ clearCrashTimers();
+ const train=$("movingTrain"), wagon=$("targetWagon");
+ train.setAttribute("transform","translate(-360 0)");
+ wagon.setAttribute("transform","translate(610 0)");
+ $("steamPuffs").setAttribute("opacity", $("crashTrainType").value==="steam" ? "1" : "0");
+ $("dustCloud").setAttribute("opacity","0");$("impactFlash").setAttribute("opacity","0");$("sadTrainFaces").setAttribute("opacity","0");
+ setCrashTrainType();
+ train.classList.remove("train-rush","train-derail");
+ wagon.classList.remove("wagon-hit");
+ $("crashResult").textContent="Ready! Press Start test to send the steam train down the track.";
+}
+$("resetCrash").addEventListener("click",resetCrash);
+$("startCrash").addEventListener("click",()=>{
+ resetCrash();
+ const speed=+$("crashSpeed").value,setup=$("crashSetup").value;
+ const train=$("movingTrain"),wagon=$("targetWagon");
+ const duration=speed===3?1500:(speed===2?2400:3400);
+ $("crashResult").textContent="The steam locomotive is accelerating down the railway…";
+ $("steamPuffs").setAttribute("opacity","1");
+ train.style.transition=`transform ${duration}ms cubic-bezier(.15,.65,.25,1)`;
+ requestAnimationFrame(()=>train.setAttribute("transform","translate(0 0)"));
+ if(setup==="meet" || setup==="barrier"){
+   if(setup==="barrier"){
+     wagon.innerHTML='<rect x="0" y="0" width="150" height="72" rx="8" fill="#f2c64b" stroke="#8b6421" stroke-width="6"/><path d="M10 12l34 48m15-48l34 48m15-48l34 48" stroke="#fff" stroke-width="13"/><circle cx="30" cy="78" r="15" fill="#222"/><circle cx="120" cy="78" r="15" fill="#222"/>';
+   }
+   crashTimers.push(setTimeout(()=>{
+     $("impactFlash").setAttribute("opacity","1");
+     $("dustCloud").setAttribute("opacity","1");
+     $("sadTrainFaces").setAttribute("opacity",setup==="meet"?"1":"0");
+     $("steamPuffs").setAttribute("opacity",".75");
+     train.style.transition="transform 650ms ease-in";
+     train.setAttribute("transform","translate(250 30) rotate(12 500 220)");
+     wagon.classList.add("wagon-hit");
+     wagon.style.transition="transform 650ms ease-out";
+     wagon.setAttribute("transform","translate(690 220) rotate(13)");
+     train.classList.add("train-derail");
+     $("crashResult").textContent=setup==="meet"?
+       "HEAD-ON CRASH! Both trains meet on the same track. The blue train jolts backwards as the steam locomotive derails in this cartoon safety simulation.":
+       "IMPACT! The train hits the buffer. Buffer stops are designed to help stop a train at the end of a track.";
+   },duration));
+ } else {
+   crashTimers.push(setTimeout(()=>{
+     train.style.transition="transform 700ms ease-out";
+     train.setAttribute("transform","translate(70 0)");
+     $("crashResult").textContent="Emergency brakes on! The train slows down and stops before the danger point. Safe stopping distance matters.";
+     $("steamPuffs").setAttribute("opacity",".3");
+   },duration));
+ }
+});
+
+
+// Train inspection controls (V16 fix)
+const inspectionNotes={
+ front:"🚂 FRONT: The front buffer and body may be dented after impact. A repair team checks the frame, lights and coupling before the train moves again.",
+ wheels:"⚙️ WHEELS: Check each wheel, axle and brake. If a wheel is damaged or off the rail, the train must stay still until trained technicians repair it.",
+ carriages:"🚃 CARRIAGES: Check the connections between carriages, doors, windows and seats. Make sure everyone is safe before moving the carriages.",
+ track:"🛤️ TRACK: Look for bent rails, loose sleepers or objects on the line. Keep the track closed until the railway team says it is safe."
+};
+document.querySelectorAll(".inspect-part").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  const key=btn.getAttribute("data-part");
+  const output=document.getElementById("partInspection");
+  if(output) output.textContent=inspectionNotes[key]||"Choose a train part to inspect.";
+  document.querySelectorAll(".inspect-part").forEach(b=>{
+   b.classList.toggle("active",b===btn);
+   b.classList.toggle("secondary",b!==btn);
+  });
+ });
+});
+const incidentChoice=document.getElementById("incidentChoice");
+if(incidentChoice){
+ const incidentInfo={
+  collision:["💥🚂🚆","Two trains have crashed","Two trains collided on the same section of track. Inspect both trains and the track, then check signals and train-control records to understand what happened."],
+  derail:["🚂〰️🛤️","Derailment investigation","A train has left the rails. Inspect its wheels, front and the track before the repair crew begins work."],
+  broken:["🛤️⚠️🔧","Broken track investigation","A damaged section of rail has been found. Inspect the rails and keep trains away until repairs are complete."],
+  obstacle:["📦🚧🚆","Object on the track","An object is blocking the line. Inspect the track and arrange for the line to be protected before it is removed."],
+  signal:["🚦❓🚆","Signal failure investigation","A signal is not working correctly. Inspect the signal and check instructions from railway control staff."]
+ };
+ incidentChoice.addEventListener("change",()=>{
+  const d=incidentInfo[incidentChoice.value]; if(!d)return;
+  const pic=document.getElementById("incidentPicture"),title=document.getElementById("incidentTitle"),story=document.getElementById("incidentStory");
+  if(pic)pic.textContent=d[0];if(title)title.textContent=d[1];if(story)story.textContent=d[2];
+  const out=document.getElementById("partInspection");if(out)out.textContent="Choose a part to inspect it.";
+ });
+}
+
+
+// Rescue Lab plan checker — complete working scenario data and event handlers.
+const rescueCases={
+ collision:{
+  title:"Two trains have crashed",picture:"🚂💥🚆",
+  story:"Two trains collided on the same section of track. Inspect the scene and work out what evidence the investigators should check.",
+  clues:"Clue 1: Both trains were on the same section of track. Clue 2: Signals or train-control instructions may not have kept them apart. Clue 3: Investigators must check evidence before deciding the cause.",
+  options:[
+   ["evidence","Keep the line closed and check signals, train-control records and communications"],
+   ["blame","Blame one driver immediately"],
+   ["guess","Guess that speed was the only cause"]
+  ],answer:"evidence",
+  feedback:"Excellent investigation! Keep the line closed and use evidence such as signals, control records and communications. A collision can have several contributing causes."
+ },
+ derail:{
+  title:"Derailment investigation",picture:"🚂〰️🛤️",
+  story:"A train has left the rails. The line must be protected while the train and track are inspected.",
+  clues:"Clue 1: A wheel may no longer be sitting correctly on the rail. Clue 2: The track area must be kept clear. Clue 3: A trained recovery crew needs to inspect the train and track.",
+  options:[
+   ["secure","Stop other trains, secure the area and call the trained repair crew"],
+   ["push","Push the train back onto the track straight away"],
+   ["continue","Let another train pass slowly"]
+  ],answer:"secure",
+  feedback:"Correct! Stop other trains, protect the area and let the trained crew inspect and recover the train."
+ },
+ broken:{
+  title:"Broken track investigation",picture:"🛤️⚠️🔧",
+  story:"The inspection team has found a damaged section of rail. Trains must not cross it.",
+  clues:"Clue 1: There is a gap or damage in the rail. Clue 2: A train wheel cannot safely roll over it. Clue 3: The track needs professional repair and inspection.",
+  options:[
+   ["close","Close the track and arrange a repair inspection"],
+   ["jump","Tell the train to jump over the gap"],
+   ["cover","Cover the gap with cardboard"]
+  ],answer:"close",
+  feedback:"Exactly! Keep trains away until the track has been repaired and checked."
+ },
+ obstacle:{
+  title:"Object on the track",picture:"📦🚧🚆",
+  story:"An object is blocking the railway line ahead. The train needs to be warned and the line protected.",
+  clues:"Clue 1: Something is blocking the rails. Clue 2: A train needs enough distance to stop. Clue 3: The line must be protected before the obstruction is removed.",
+  options:[
+   ["protect","Warn the driver, stop trains and arrange safe removal"],
+   ["swerve","Steer the train off the track"],
+   ["ignore","Keep driving and hope it moves"]
+  ],answer:"protect",
+  feedback:"Well spotted! Warn the driver, protect the line and have the obstruction removed safely."
+ },
+ signal:{
+  title:"Signal failure investigation",picture:"🚦❓🚆",
+  story:"A railway signal is not working correctly. Drivers must not guess what it means.",
+  clues:"Clue 1: The signal is dark or showing an unusual indication. Clue 2: Drivers need clear instructions. Clue 3: Railway staff must manage train movements until it is fixed.",
+  options:[
+   ["control","Stop and follow instructions from railway control staff"],
+   ["guess","Guess that the signal means go"],
+   ["race","Race through before it changes"]
+  ],answer:"control",
+  feedback:"Correct! Never guess. Trains must follow safe instructions from railway control staff."
+ }
+};
+let rescueInspected=false;
+function loadRescueCase(){
+ const id=$("incidentChoice").value,d=rescueCases[id];
+ if(!d)return;
+ rescueInspected=false;
+ $("incidentPicture").textContent=d.picture;
+ $("incidentTitle").textContent=d.title;
+ $("incidentStory").textContent=d.story;
+ $("clueBox").textContent="First, inspect the scene to find out what happened.";
+ $("repairChoice").innerHTML='<option value="">Choose a safe action…</option>'+d.options.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("");
+ $("repairFeedback").textContent="";
+ $("partInspection").textContent="Choose a part to inspect it.";
+}
+$("incidentChoice").addEventListener("change",loadRescueCase);
+$("inspectClues").addEventListener("click",()=>{
+ const d=rescueCases[$("incidentChoice").value];if(!d)return;
+ rescueInspected=true;$("clueBox").textContent=d.clues;
+ $("repairFeedback").textContent="Clues found! Now choose the safest plan and press Check my plan.";
+});
+$("resetInvestigation").addEventListener("click",loadRescueCase);
+$("checkRepair").addEventListener("click",()=>{
+ const id=$("incidentChoice").value,d=rescueCases[id],choice=$("repairChoice").value;
+ if(!rescueInspected){$("repairFeedback").textContent="🔎 Inspect the clues first, then choose your plan.";return;}
+ if(!choice){$("repairFeedback").textContent="Choose a plan from the list first.";return;}
+ if(choice!==d.answer){$("repairFeedback").textContent="Not quite. Think about keeping trains and people safe, then try again.";return;}
+ state.investigationDone=state.investigationDone||[];
+ if(!state.investigationDone.includes(id)){
+  state.investigationDone.push(id);state.stars+=3;
+  localStorage.setItem("railwayV6",JSON.stringify(state));render();
+  $("repairFeedback").textContent="⭐ "+d.feedback+" You earned 3 engineering stars!";
+ }else{
+  $("repairFeedback").textContent="⭐ "+d.feedback+" You've already earned stars for this investigation.";
+ }
+});
+loadRescueCase();
+
+
+// Animation reference controls inspired by the uploaded railway simulator,
+ // real steam-locomotive footage and character-train clips.
+const cameraSelect=document.getElementById("trainCamera");
+if(cameraSelect){
+ cameraSelect.addEventListener("change",()=>{
+  const scene=document.getElementById("crashScene");
+  scene.classList.remove("camera-front","camera-side","camera-close");
+  if(cameraSelect.value!=="wide")scene.classList.add("camera-"+cameraSelect.value);
+ });
+}
+const motionSelect=document.getElementById("motionStyle");
+if(motionSelect){
+ motionSelect.addEventListener("change",()=>{
+  const scene=document.getElementById("crashScene");
+  scene.style.setProperty("--journey-rate",motionSelect.value==="express"?"0.35s":"0.65s");
+  document.querySelectorAll(".wheel-spokes").forEach(w=>w.style.animationDuration=motionSelect.value==="express"?"0.35s":"0.65s");
+ });
+}
+
+render();renderTrain();
+</script>
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+const host=document.getElementById("railway3d");
+if(host){
+ const loading=document.getElementById("worldLoading");
+ const message=document.getElementById("worldMessage");
+ try{
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x91cef2);
+  scene.fog=new THREE.Fog(0x91cef2,38,110);
+  const camera=new THREE.PerspectiveCamera(55,host.clientWidth/host.clientHeight,.1,250);
+  camera.position.set(15,12,22);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+  renderer.setSize(host.clientWidth,host.clientHeight);
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  host.appendChild(renderer.domElement);
+
+  scene.add(new THREE.HemisphereLight(0xffffff,0x75865a,2.0));
+  const sun=new THREE.DirectionalLight(0xffffff,2.2);
+  sun.position.set(-15,28,15);sun.castShadow=true;scene.add(sun);
+
+  const mat=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
+  const grass=mat(0x72a95b),darkGrass=mat(0x4d8747),railMat=mat(0x737d85,.35),wood=mat(0x76533a),steel=mat(0x39434a,.35);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),grass);
+  ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
+
+  // Curved oval railway track with sleepers and twin rails.
+  const curve=new THREE.CatmullRomCurve3([
+   new THREE.Vector3(-15,.18,-7),new THREE.Vector3(-10,.18,-13),new THREE.Vector3(8,.18,-13),
+   new THREE.Vector3(15,.18,-7),new THREE.Vector3(15,.18,7),new THREE.Vector3(8,.18,13),
+   new THREE.Vector3(-10,.18,13),new THREE.Vector3(-15,.18,7)
+  ],true,"catmullrom",.25);
+  const trackPoints=curve.getPoints(240);
+  for(let side of [-.62,.62]){
+   const pts=trackPoints.map((p,i)=>{
+    const tangent=curve.getTangent(i/240).normalize();
+    const normal=new THREE.Vector3(-tangent.z,0,tangent.x);
+    return p.clone().addScaledVector(normal,side).add(new THREE.Vector3(0,.25,0));
+   });
+   const rail=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),300,.075,8,true),railMat);
+   rail.castShadow=true;scene.add(rail);
+  }
+  for(let i=0;i<160;i++){
+   const t=i/160,p=curve.getPoint(t),tan=curve.getTangent(t).normalize();
+   const sleeper=new THREE.Mesh(new THREE.BoxGeometry(1.9,.16,.34),wood);
+   sleeper.position.set(p.x,.12,p.z);sleeper.rotation.y=Math.atan2(tan.x,tan.z);sleeper.castShadow=true;scene.add(sleeper);
+  }
+
+  // Station, platform, canopy, trees, hills and tunnel.
+  const platform=new THREE.Mesh(new THREE.BoxGeometry(8,.45,2.7),mat(0xb9b9a5));
+  platform.position.set(-1,.12,-4.5);platform.castShadow=true;scene.add(platform);
+  const station=new THREE.Group();
+  const building=new THREE.Mesh(new THREE.BoxGeometry(5,2.1,1.5),mat(0xf1d9a2));building.position.y=1.35;station.add(building);
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(3.6,.9,4),mat(0x9c4c3b));roof.position.set(0,2.85,0);roof.rotation.y=Math.PI/4;station.add(roof);
+  station.position.set(-1,0,-6.2);scene.add(station);
+  const sign=new THREE.Mesh(new THREE.BoxGeometry(2.6,.65,.12),mat(0x245a83));sign.position.set(-1,2.2,-5.35);scene.add(sign);
+  function tree(x,z,s=1){
+   const g=new THREE.Group();
+   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.25*s,1.4*s,7),mat(0x765039));trunk.position.y=.7*s;g.add(trunk);
+   const crown=new THREE.Mesh(new THREE.ConeGeometry(.95*s,2.2*s,8),mat(0x2e7845));crown.position.y=2.25*s;g.add(crown);
+   g.position.set(x,0,z);scene.add(g);
+  }
+  [[-22,-17,1.3],[-24,8,1.5],[23,-19,1.6],[25,16,1.4],[-5,22,1.1],[5,-23,1.3]].forEach(a=>tree(...a));
+  for(let i=0;i<9;i++){
+   const hill=new THREE.Mesh(new THREE.SphereGeometry(5+i%3,16,12),mat(i%2?0x8caf75:0x719b68));
+   hill.scale.set(1,.5,1);hill.position.set(-35+i*9,-1.8,-30-(i%3)*5);scene.add(hill);
+  }
+  // Tunnel portal as a dark arch at the back edge of the scene.
+  const tunnel=new THREE.Group();
+  const arch=new THREE.Mesh(new THREE.TorusGeometry(2.7,.45,10,24,Math.PI),mat(0x7b7770));
+  arch.position.set(0,1.4,0);tunnel.add(arch);
+  const dark=new THREE.Mesh(new THREE.PlaneGeometry(5.3,2.8),mat(0x202d39));dark.position.set(0,1.35,-.05);tunnel.add(dark);
+  tunnel.position.set(0,0,-15.8);scene.add(tunnel);
+
+  // Train factory: interchangeable body colours and silhouettes.
+  const train=new THREE.Group();scene.add(train);
+  const wheelMeshes=[];
+  function makeTrain(type){
+   while(train.children.length)train.remove(train.children[0]);
+   wheelMeshes.length=0;
+   const colours={steam:0x285c3b,diesel:0x28658a,electric:0x2474a5,bullet:0xd9e5ea,freight:0x9b642c};
+   const bodyMat=mat(colours[type]||0x285c3b),trim=mat(0xc8a34d),glass=mat(0x9bd8ed,.25);
+   const loco=new THREE.Group();
+   const base=new THREE.Mesh(new THREE.BoxGeometry(3.6,.75,1.25),trim);base.position.y=.95;loco.add(base);
+   const shell=new THREE.Mesh(new THREE.BoxGeometry(2.5,1.15,1.15),bodyMat);shell.position.set(-.2,1.65,0);loco.add(shell);
+   if(type==="steam"){
+    const boiler=new THREE.Mesh(new THREE.CylinderGeometry(.53,.53,2.1,16),bodyMat);boiler.rotation.z=Math.PI/2;boiler.position.set(.45,1.9,0);loco.add(boiler);
+    const cab=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.5,1.2),bodyMat);cab.position.set(-1.45,1.85,0);loco.add(cab);
+    const chimney=new THREE.Mesh(new THREE.CylinderGeometry(.18,.24,.65,12),steel);chimney.position.set(1.1,2.55,0);loco.add(chimney);
+    const dome=new THREE.Mesh(new THREE.SphereGeometry(.28,12,8),trim);dome.position.set(.25,2.4,0);loco.add(dome);
+   }else{
+    const nose=new THREE.Mesh(new THREE.ConeGeometry(.7,1.6,4),bodyMat);nose.rotation.z=-Math.PI/2;nose.position.set(1.65,1.5,0);loco.add(nose);
+    const wind=new THREE.Mesh(new THREE.BoxGeometry(.55,.48,1.0),glass);wind.position.set(1.05,2.05,0);loco.add(wind);
+   }
+   for(let z of [-.68,.68]){
+    for(let x of [-1.25,.95]){
+     const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.18,20),steel);
+     wheel.rotation.x=Math.PI/2;wheel.position.set(x,.55,z);loco.add(wheel);wheelMeshes.push(wheel);
+     const hub=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.2,12),trim);hub.rotation.x=Math.PI/2;hub.position.set(x,.55,z);loco.add(hub);
+    }
+   }
+   // Coach behind locomotive
+   const coach=new THREE.Group();
+   const cb=new THREE.Mesh(new THREE.BoxGeometry(3.5,1.25,1.25),mat(type==="freight"?0x8b633d:0xb84c43));cb.position.y=1.5;coach.add(cb);
+   for(let x of [-1.1,-.35,.4,1.1]){
+    const win=new THREE.Mesh(new THREE.BoxGeometry(.42,.48,.035),glass);win.position.set(x,1.75,.64);coach.add(win);
+   }
+   for(let z of [-.68,.68])for(let x of [-1.15,1.15]){
+    const w=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.16,18),steel);w.rotation.x=Math.PI/2;w.position.set(x,.55,z);coach.add(w);wheelMeshes.push(w);
+   }
+   coach.position.x=-4.1;loco.add(coach);
+   loco.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+   train.add(loco);
+   if(type==="steam"){
+    const puffMat=new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.6});
+    for(let i=0;i<4;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.28+i*.08,10,8),puffMat);puff.position.set(1.1+i*.32,3+i*.25,0);puff.userData.offset=i;train.add(puff);}
+   }
+  }
+  let trainType="steam";makeTrain(trainType);
+  const rescueWagon=new THREE.Mesh(new THREE.BoxGeometry(2.6,1,1.2),mat(0xd29b32));
+  rescueWagon.position.set(7,.85,0);rescueWagon.visible=false;scene.add(rescueWagon);
+
+  // Interactive railway signal beside the loop.
+  const signalT=.28, signalPoint=curve.getPoint(signalT), signalTangent=curve.getTangent(signalT).normalize();
+  const signalNormal=new THREE.Vector3(-signalTangent.z,0,signalTangent.x);
+  const signalGroup=new THREE.Group();
+  const signalPole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,2.6,10),steel);
+  signalPole.position.y=1.3;signalGroup.add(signalPole);
+  const signalBoard=new THREE.Mesh(new THREE.BoxGeometry(.72,1.15,.22),mat(0x303943));
+  signalBoard.position.set(0,2.25,0);signalGroup.add(signalBoard);
+  const signalLampMat=new THREE.MeshStandardMaterial({color:0x20c65a,emissive:0x087b2c,emissiveIntensity:1.5});
+  const signalLamp=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),signalLampMat);
+  signalLamp.position.set(0,2.25,.16);signalGroup.add(signalLamp);
+  signalGroup.position.set(signalPoint.x+signalNormal.x*1.3,0,signalPoint.z+signalNormal.z*1.3);
+  signalGroup.rotation.y=Math.atan2(signalTangent.x,signalTangent.z);
+  scene.add(signalGroup);
+  let signalGreen=true;
+
+  // A small platform beside the railway for passenger pick-up and drop-off.
+  const stationT=.62, stationPoint=curve.getPoint(stationT), stationTangent=curve.getTangent(stationT).normalize();
+  const stationSide=new THREE.Vector3(-stationTangent.z,0,stationTangent.x);
+  const stopPlatform=new THREE.Mesh(new THREE.BoxGeometry(5.2,.38,2.1),mat(0xb9b9a5));
+  stopPlatform.position.set(stationPoint.x+stationSide.x*1.7,.12,stationPoint.z+stationSide.z*1.7);
+  stopPlatform.rotation.y=Math.atan2(stationTangent.x,stationTangent.z);scene.add(stopPlatform);
+  const stationSign=new THREE.Group();
+  const signPost=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1.7,8),steel);signPost.position.y=.85;stationSign.add(signPost);
+  const signBoard=new THREE.Mesh(new THREE.BoxGeometry(1.7,.62,.12),mat(0x1769aa));signBoard.position.y=1.65;stationSign.add(signBoard);
+  stationSign.position.set(stationPoint.x+stationSide.x*2.4,0,stationPoint.z+stationSide.z*2.4);
+  stationSign.rotation.y=Math.atan2(stationTangent.x,stationTangent.z);scene.add(stationSign);
+  // Friendly cartoon passengers waiting on the platform.
+  const passengerGroup=new THREE.Group();
+  const passengerColours=[0xffa33a,0x55a8e8,0x9b75d1];
+  for(let i=0;i<3;i++){
+   const person=new THREE.Group();
+   const body=new THREE.Mesh(new THREE.CylinderGeometry(.18,.22,.62,10),mat(passengerColours[i]));
+   body.position.y=.62;person.add(body);
+   const head=new THREE.Mesh(new THREE.SphereGeometry(.19,14,12),mat(0xf0c49a));
+   head.position.y=1.08;person.add(head);
+   const legMat=mat(0x34445a);
+   for(const x of [-.09,.09]){
+    const leg=new THREE.Mesh(new THREE.CylinderGeometry(.055,.065,.34,8),legMat);
+    leg.position.set(x,.17,0);person.add(leg);
+   }
+   person.position.set((i-1)*.75,0,0);passengerGroup.add(person);
+  }
+  passengerGroup.position.set(stationPoint.x+stationSide.x*1.7,.32,stationPoint.z+stationSide.z*1.7);
+  passengerGroup.rotation.y=Math.atan2(stationTangent.x,stationTangent.z);
+  scene.add(passengerGroup);
+  let stationOpen=true,stationStopped=false,passengersBoarded=false;
+
+  // Road level crossing with two manually controlled safety barriers.
+  const crossingT=.82, crossingPoint=curve.getPoint(crossingT), crossingTangent=curve.getTangent(crossingT).normalize();
+  const crossingSide=new THREE.Vector3(-crossingTangent.z,0,crossingTangent.x);
+  const crossingYaw=Math.atan2(crossingSide.x,crossingSide.z);
+  const roadMat=mat(0x454b52),road=new THREE.Mesh(new THREE.BoxGeometry(3.2,.12,10),roadMat);
+  road.position.set(crossingPoint.x,.04,crossingPoint.z);road.rotation.y=crossingYaw;scene.add(road);
+  for(let i=-2;i<=2;i++){
+   const stripe=new THREE.Mesh(new THREE.BoxGeometry(3.0,.025,.16),mat(0xf5f0d9));
+   stripe.position.set(crossingPoint.x+crossingSide.x*i*1.45,.115,crossingPoint.z+crossingSide.z*i*1.45);
+   stripe.rotation.y=crossingYaw;scene.add(stripe);
+  }
+  // Two little cars travel across the road when the crossing is open.
+  function makeRoadCar(bodyColor,roofColor){
+   const car=new THREE.Group();
+   const body=new THREE.Mesh(new THREE.BoxGeometry(1.05,.48,1.8),mat(bodyColor));
+   body.position.y=.48;car.add(body);
+   const roof=new THREE.Mesh(new THREE.BoxGeometry(.82,.48,.9),mat(roofColor));
+   roof.position.set(0,.91,-.08);car.add(roof);
+   const glass=mat(0xa8d9ef,.25);
+   const frontWindow=new THREE.Mesh(new THREE.BoxGeometry(.72,.3,.06),glass);
+   frontWindow.position.set(0,.96,.39);car.add(frontWindow);
+   const wheelMat=mat(0x24282c);
+   for(const x of [-.55,.55])for(const z of [-.58,.58]){
+    const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.12,12),wheelMat);
+    wheel.rotation.z=Math.PI/2;wheel.position.set(x,.25,z);car.add(wheel);
+   }
+   scene.add(car);return car;
+  }
+  const roadCars=[
+   {mesh:makeRoadCar(0xe34b42,0xf5d8bd),direction:1,distance:-5.2,speed:2.4},
+   {mesh:makeRoadCar(0x368bd4,0xd6edff),direction:-1,distance:5.2,speed:2.0}
+  ];
+  roadCars.forEach(c=>{c.mesh.position.set(crossingPoint.x+crossingSide.x*c.distance,.08,crossingPoint.z+crossingSide.z*c.distance);c.mesh.rotation.y=crossingYaw+(c.direction<0?Math.PI:0)});
+  const barriers=[];
+  for(const side of [-1,1]){
+   const pivot=new THREE.Group();
+   pivot.position.set(crossingPoint.x+crossingSide.x*4.4,.55,crossingPoint.z+crossingSide.z*4.4);
+   const post=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,1.1,10),mat(0xe3d9c5));post.position.y=-.05;pivot.add(post);
+   const arm=new THREE.Mesh(new THREE.BoxGeometry(4.3,.13,.16),mat(0xf2e9d8));
+   arm.position.x=side*2.15;pivot.add(arm);
+   for(let j=0;j<5;j++){
+    const band=new THREE.Mesh(new THREE.BoxGeometry(.42,.145,.18),mat(0xd93636));
+    band.position.set(side*(.45+j*.78),0,.01);arm.add(band);
+   }
+   scene.add(pivot);barriers.push({pivot,side});
+  }
+  let crossingClosed=true;
+  function setCrossing(closed){
+   crossingClosed=closed;
+   barriers.forEach(b=>{b.pivot.rotation.z=closed?0:(b.side===1?-.95:.95)});
+   document.getElementById("worldCrossing").textContent=closed?"🚧 Crossing: Closed":"🚧 Crossing: Open";
+  }
+  setCrossing(true);
+
+  let running=false,progress=.02,cameraMode=0,rescue=false,dragging=false,lastX=0,lastY=0,orbitX=.7,orbitY=.45;
+  const cameraViews=[
+   ()=>{const p=curve.getPoint(progress);camera.position.set(p.x+10,8,p.z+11);camera.lookAt(p.x,1,p.z)},
+   ()=>{const p=curve.getPoint(progress);const t=curve.getTangent(progress);camera.position.set(p.x-t.x*7,3.8,p.z-t.z*7);camera.lookAt(p.x,1.5,p.z)},
+   ()=>{camera.position.set(23,17,25);camera.lookAt(0,0,0)}
+  ];
+  function updateTrain(){
+   const p=curve.getPoint(progress),t=curve.getTangent(progress).normalize();
+   train.position.set(p.x,0,p.z);train.rotation.y=Math.atan2(-t.z,t.x);
+  }
+  updateTrain();
+  function resize(){const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}
+  new ResizeObserver(resize).observe(host);
+  host.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;host.setPointerCapture(e.pointerId)});
+  host.addEventListener("pointerup",()=>dragging=false);
+  host.addEventListener("pointermove",e=>{if(!dragging)return;orbitX-=(e.clientX-lastX)*.008;orbitY=Math.max(.15,Math.min(1.25,orbitY+(e.clientY-lastY)*.006));lastX=e.clientX;lastY=e.clientY;camera.position.set(Math.sin(orbitX)*30,5+orbitY*12,Math.cos(orbitX)*30);camera.lookAt(0,0,0)});
+  document.getElementById("worldTrain").addEventListener("change",e=>{trainType=e.target.value;makeTrain(trainType);updateTrain();document.getElementById("worldMessage").textContent="Train changed! Press Drive to explore."});
+  document.getElementById("worldSpeed").addEventListener("change",e=>{document.getElementById("worldHud").textContent="Speed: "+(e.target.selectedOptions[0].text)});
+  document.getElementById("worldDrive").addEventListener("click",()=>{running=true;if(stationStopped)stationStopped=false;message.textContent="Your train is travelling around the railway. Drag the scene to look around."});
+  document.getElementById("worldStop").addEventListener("click",()=>{running=false;message.textContent="Train stopped at the railway."});
+  document.getElementById("worldCamera").addEventListener("click",()=>{cameraMode=(cameraMode+1)%cameraViews.length;cameraViews[cameraMode]();message.textContent=["Follow view","Driver view","Wide view"][cameraMode]});
+  document.getElementById("worldRescue").addEventListener("click",()=>{rescue=!rescue;rescueWagon.visible=rescue;rescueWagon.position.set(7,.85,0);message.textContent=rescue?"Rescue mission: drive your train around the loop to collect the yellow wagon.":"Rescue wagon returned to the yard."});
+  document.getElementById("worldSignal").addEventListener("click",()=>{
+   signalGreen=!signalGreen;
+   signalLampMat.color.setHex(signalGreen?0x20c65a:0xf02d2d);
+   signalLampMat.emissive.setHex(signalGreen?0x087b2c:0x8b1010);
+   document.getElementById("worldSignal").textContent=signalGreen?"🚦 Signal: Green":"🛑 Signal: Red";
+   message.textContent=signalGreen?"Green signal! The train may pass.":"Red signal! The train will stop before the signal.";
+  });
+  document.getElementById("worldStation").addEventListener("click",()=>{
+   stationOpen=!stationOpen;
+   document.getElementById("worldStation").textContent=stationOpen?"🚉 Station: Open":"🚉 Station: Closed";
+   message.textContent=stationOpen?"Station stop is enabled. The train will pause for passengers.":"Station stop is disabled. The train can pass without stopping.";
+  });
+  document.getElementById("worldCrossing").addEventListener("click",()=>{
+   setCrossing(!crossingClosed);
+   message.textContent=crossingClosed?"🚧 The level crossing is closed. The train must stop before the road.":"🚦 The level crossing is open. The train may cross safely.";
+  });
+  document.getElementById("worldWhistle").addEventListener("click",()=>{
+   try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.type="sawtooth";o.frequency.setValueAtTime(440,c.currentTime);o.frequency.exponentialRampToValueAtTime(660,c.currentTime+.35);g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+1);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+1);}catch(e){}
+  });
+  const clock=new THREE.Clock();
+  function animate(){
+   requestAnimationFrame(animate);
+   const dt=Math.min(clock.getDelta(),.05);
+   // Road traffic waits behind the closed barriers and crosses when opened.
+   roadCars.forEach(car=>{
+    if(!crossingClosed){
+     car.distance+=car.direction*car.speed*dt;
+     if(car.distance>6.2)car.distance=-6.2;
+     if(car.distance< -6.2)car.distance=6.2;
+     car.mesh.position.set(crossingPoint.x+crossingSide.x*car.distance,.08,crossingPoint.z+crossingSide.z*car.distance);
+    }
+   });
+   if(running){
+    const v=Number(document.getElementById("worldSpeed").value);
+    const nextProgress=(progress+dt*v*.035)%1;
+    // Stop for passengers at the station when the station is open.
+    const stationStop=stationT-.012;
+    if(stationOpen && !stationStopped && progress<stationStop && nextProgress>=stationStop){
+     progress=stationStop;updateTrain();running=false;stationStopped=true;
+     passengerGroup.visible=false;passengersBoarded=true;
+     message.textContent="🚉 Station stop! Three passengers have boarded your train. Press Drive when everyone is ready.";
+    }else{
+     // Hold the train at a safe distance for a red signal or closed level crossing.
+     const stopBefore=signalT-.035, crossingStop=crossingT-.035;
+     if(!signalGreen && progress<=stopBefore && nextProgress>=stopBefore){
+      progress=stopBefore;updateTrain();running=false;
+      message.textContent="🛑 Red signal! Your train has stopped safely. Change the signal to green when the track is clear.";
+     }else if(crossingClosed && progress<=crossingStop && nextProgress>=crossingStop){
+      progress=crossingStop;updateTrain();running=false;
+      message.textContent="🚧 The level-crossing barriers are down. Stop and open the crossing before continuing.";
+     }else{
+      progress=nextProgress;updateTrain();
+     }
+    }
+    if(stationStopped && progress>stationT+.025)stationStopped=false;
+    if(passengersBoarded && progress>stationT+.04){passengersBoarded=false;passengerGroup.visible=true;}
+    wheelMeshes.forEach(w=>w.rotation.z-=dt*v*5);
+    if(rescue&&curve.getPoint(progress).distanceTo(rescueWagon.position)<2.4){
+     rescue=false;rescueWagon.visible=false;message.textContent="⭐ Rescue complete! You collected the wagon and brought it to the yard.";
+     document.getElementById("worldHud").textContent="Rescue mission complete!";
+    }
+   }
+   if(cameraMode===0||cameraMode===1)cameraViews[cameraMode]();
+   renderer.render(scene,camera);
+  }
+  animate();loading.style.display="none";
+ }catch(err){
+  loading.textContent="3D World could not load. Please check your internet connection and try refreshing the page.";
+  console.error(err);
+ }
+}
+</script>
+
+
+<script>
+(()=>{
+ const root=document.getElementById("colouring");
+ if(!root)return;
+ let selected="#e84b4b";
+ const message=document.getElementById("paintMessage");
+ const parts=[...root.querySelectorAll(".paint-part")];
+ root.querySelectorAll("[data-paint]").forEach(btn=>btn.addEventListener("click",()=>{
+  selected=btn.dataset.paint;
+  root.querySelectorAll("[data-paint]").forEach(b=>b.classList.toggle("active",b===btn));
+  message.textContent="Colour selected. Tap a part of the train to paint it.";
+ }));
+ parts.forEach(part=>{
+  part.style.cursor="pointer";
+  part.addEventListener("click",()=>{
+   part.setAttribute("fill",selected);
+   message.textContent="Lovely! Keep colouring your train.";
+  });
+  part.addEventListener("keydown",e=>{
+   if(e.key==="Enter"||e.key===" "){e.preventDefault();part.dispatchEvent(new Event("click"));}
+  });
+  part.setAttribute("tabindex","0");
+  part.setAttribute("role","button");
+ });
+ document.getElementById("paintAll").addEventListener("click",()=>{
+  parts.forEach(part=>part.setAttribute("fill",selected));
+  message.textContent="You coloured the whole train. Great work!";
+ });
+ document.getElementById("paintReset").addEventListener("click",()=>{
+  parts.forEach(part=>part.setAttribute("fill","#ffffff"));
+  message.textContent="Fresh train! Choose a colour and start again.";
+ });
+ document.getElementById("paintPrint").addEventListener("click",()=>{
+  const svg=document.getElementById("colourTrainSvg").outerHTML;
+  const win=window.open("","_blank");
+  if(!win){message.textContent="Allow pop-ups to print your train picture.";return;}
+  win.document.write("<!doctype html><html><head><title>My Colourful Train</title><style>body{font-family:Arial;text-align:center;padding:20px}svg{width:100%;max-width:900px;height:auto}</style></head><body><h2>My Colourful Train</h2>"+svg+"<\/body><\/html>");
+  win.document.close();win.focus();setTimeout(()=>win.print(),300);
+ });
+})();
+</script>
+
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(err => console.warn("App offline setup:", err));
+  });
+}
+</script>
+
+</body></html>
