@@ -72,3 +72,7 @@ Made by [Pawan Deep Kaur](https://github.com/anayamanik34-art).
 ## Business value
 
 The project combines creative play with simple design choices, printing, and build prompts. Its offline-first design and lack of accounts reduce setup friction for families using a shared device.
+
+## Tech stack
+
+HTML · CSS · JavaScript · SVG · Three.js · Progressive Web App service worker.
