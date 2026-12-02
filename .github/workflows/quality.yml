@@ -14,5 +14,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check manifest, service-worker cache, and install assets
+      - name: Install test dependencies
+        run: npm install --no-package-lock --no-audit --no-fund
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Check PWA manifest and cached assets
         run: npm test
+      - name: Test key browser journeys
+        run: npm run test:e2e
