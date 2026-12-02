@@ -7,13 +7,13 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 1 : undefined,
   use: {
-    baseURL: "http://127.0.0.1:4173",
+    baseURL: "http://localhost:4173",
     browserName: "chromium",
     trace: "retain-on-failure",
   },
   webServer: {
     command: "node tests/serve.js",
-    url: "http://127.0.0.1:4173",
+    url: "http://localhost:4173",
     reuseExistingServer: !process.env.CI,
     timeout: 15_000,
   },
