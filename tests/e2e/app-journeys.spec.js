@@ -27,7 +27,8 @@ test("colouring controls update an SVG part and its feedback", async ({ page }) 
   const firstPart = page.locator("#colourTrainSvg .paint-part").first();
   await expect(firstPart).toHaveAttribute("tabindex", "0");
   await page.locator('#colourChoices [data-paint="#347eae"]').click();
-  await firstPart.click();
+  await firstPart.focus();
+  await page.keyboard.press("Enter");
 
   await expect(firstPart).toHaveAttribute("fill", "#347eae");
   await expect(page.locator("#paintMessage")).toContainText("Keep colouring");
