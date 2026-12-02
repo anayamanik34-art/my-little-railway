@@ -90,7 +90,7 @@ The project combines creative play with simple design choices, printing, and bui
 
 ## Automated checks
 
-The Node.js test suite checks installability metadata, referenced app icons, the service-worker cache list, and service-worker registration. It uses Node's built-in test runner and has no third-party dependencies. Run it with `npm test`; GitHub Actions runs the same check on pushes and pull requests.
+The checks cover PWA install metadata and cached assets, plus browser journeys for named blueprint validation and persistence, SVG colouring, and offline app-shell use. Run them with `npm install`, `npx playwright install chromium`, `npm test`, and `npm run test:e2e`. GitHub Actions runs both suites on pushes and pull requests.
 
 ## Tech stack
 
