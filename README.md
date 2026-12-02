@@ -30,6 +30,21 @@ A playful train-design app for kids. Children invent their own trains from parts
 - Saved blueprints and stars are stored in the browser on each device, with no accounts or server
 - Hosted on **Netlify**
 
+## Architecture
+
+See [the architecture and offline-behavior notes](docs/architecture.md) for app boundaries, local storage, and the 3D network dependency.
+
+## Automated checks
+
+The PWA contract check validates install metadata and cached assets. Browser tests cover blueprint validation and persistence, SVG colouring, and the offline app shell.
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+npm run test:e2e
+```
+
 ## Install it on a device
 
 Open [my-little-railway.netlify.app](https://my-little-railway.netlify.app), then:
