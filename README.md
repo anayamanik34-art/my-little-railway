@@ -73,6 +73,10 @@ Made by [Pawan Deep Kaur](https://github.com/anayamanik34-art).
 
 The project combines creative play with simple design choices, printing, and build prompts. Its offline-first design and lack of accounts reduce setup friction for families using a shared device.
 
+## Automated checks
+
+The Node.js test suite checks installability metadata, referenced app icons, the service-worker cache list, and service-worker registration. It uses Node's built-in test runner and has no third-party dependencies. Run it with `npm test`; GitHub Actions runs the same check on pushes and pull requests.
+
 ## Tech stack
 
 HTML · CSS · JavaScript · SVG · Three.js · Progressive Web App service worker.
