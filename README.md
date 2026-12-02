@@ -62,3 +62,13 @@ Then open http://localhost:8000.
 ---
 
 Made by [Pawan Deep Kaur](https://github.com/anayamanik34-art).
+
+## Screenshots
+
+- [Train factory](screenshots/train-factory.png)
+- [Colour a train](screenshots/colour-a-train.png)
+- [Build missions](screenshots/build-missions.png)
+
+## Business value
+
+The project combines creative play with simple design choices, printing, and build prompts. Its offline-first design and lack of accounts reduce setup friction for families using a shared device.
